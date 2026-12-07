@@ -351,17 +351,94 @@ $('#ng').onclick=e=>{const b=e.target.closest('.more');if(!b)return;const c=b.cl
 renderNews();
 
 /* EDIT: contact details and social links (used in the footer and the contact form) */
-const CONTACT={email:'partnership@hellenicpegasus.com',phone:'+30 000 000 0000',addr:'Anatolia College, John Kennedy 60 Pylaia Thessaloniki, Greece'};
-const SOCIAL=[['Instagram','https://www.instagram.com/hellenic.pegasus/?utm_source=ig_web_button_share_sheet'],['LinkedIn', 'https://www.linkedin.com/in/hellenic-pegasus-8029a9452/']];
-/* OPTIONAL: paste a form-service URL here (for example from formspree.io) to receive messages in your inbox.
-   If it is empty, the Send button opens the visitor's email app with the message ready to send. */
-const FORM_URL='';
-$('#fm').textContent=CONTACT.email;$('#fm').href='mailto:'+CONTACT.email;
-$('#fp').textContent=CONTACT.phone;$('#fp').href='tel:'+CONTACT.phone.replace(/[^+\d]/g,'');$('#fa').textContent=CONTACT.addr;
-$('#spmail').href='mailto:'+CONTACT.email;
-function setDirect(){$('#cdirect').innerHTML=`${T('Prefer email? Write to')} <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>.`}setDirect();
-$('#soc').innerHTML=SOCIAL.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="${n}">${n}</a>`).join('');
-$('#cf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,st=$('#cst'),d=Object.fromEntries(new FormData(f));
+/* Contact details */
+const CONTACT = {
+  email: 'partnership@hellenicpegasus.com',
+  phone: '+30 000 000 0000',
+  addr: 'Anatolia College, John Kennedy 60 Pylaia Thessaloniki, Greece'
+};
+
+const SOCIAL = [
+  ['Instagram', 'https://www.instagram.com/hellenic.pegasus/?utm_source=ig_web_button_share_sheet'],
+  ['LinkedIn', 'https://www.linkedin.com/in/hellenic-pegasus-8029a9452/']
+];
+
+$('#fm').textContent = CONTACT.email;
+$('#fm').href = 'mailto:' + CONTACT.email;
+
+$('#fp').textContent = CONTACT.phone;
+$('#fp').href = 'tel:' + CONTACT.phone.replace(/[^+\d]/g, '');
+
+$('#fa').textContent = CONTACT.addr;
+
+/* Open Gmail with a prepared email */
+function gmailComposeUrl(subject, body = '') {
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: CONTACT.email,
+    su: subject,
+    body: body
+  });
+
+  return 'https://mail.google.com/mail/?' + params.toString();
+}
+
+/* Become a sponsor */
+$('#spmail').href = gmailComposeUrl(
+  'Sponsorship Proposal - Hellenic Pegasus'
+);
+
+$('#spmail').target = '_blank';
+$('#spmail').rel = 'noopener';
+
+/* Direct contact email */
+function setDirect() {
+  $('#cdirect').innerHTML =
+    `${T('Prefer email? Write to')} <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>.`;
+}
+setDirect();
+
+/* Social links */
+$('#soc').innerHTML = SOCIAL.map(([name, url]) =>
+  `<a href="${url}" target="_blank" rel="noopener" aria-label="${name}">${name}</a>`
+).join('');
+
+/* Send message */
+$('#cf').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const form = e.target;
+  const status = $('#cst');
+  const data = Object.fromEntries(new FormData(form));
+
+  if (data.website) return;
+
+  if (
+    !data.name.trim() ||
+    !/^\S+@\S+\.\S+$/.test(data.email) ||
+    !data.message.trim()
+  ) {
+    status.className = 'err';
+    status.textContent = T('Please add your name, a valid email and a message.');
+    return;
+  }
+
+  const subject = 'Message from ' + data.name;
+
+  const body =
+    'Name: ' + data.name +
+    '\nEmail: ' + data.email +
+    '\n\nMessage:\n' + data.message;
+
+  const gmailUrl = gmailComposeUrl(subject, body);
+
+  window.open(gmailUrl, '_blank', 'noopener');
+
+  status.className = 'ok';
+  status.textContent =
+    T('Your email app should open with the message ready to send.');
+});
  if(d.website)return;
  if(!d.name.trim()||!/^\S+@\S+\.\S+$/.test(d.email)||!d.message.trim()){st.className='err';st.textContent=T('Please add your name, a valid email and a message.');return}
  const btn=f.querySelector('button');
