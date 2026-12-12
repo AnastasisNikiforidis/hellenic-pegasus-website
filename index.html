@@ -364,11 +364,7 @@ $('#cf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(d.website)return;
  if(!d.name.trim()||!/^\S+@\S+\.\S+$/.test(d.email)||!d.message.trim()){st.className='err';st.textContent=T('Please add your name, a valid email and a message.');return}
  const btn=f.querySelector('button');
- if(FORM_URL){btn.disabled=true;st.className='';st.textContent=T('Sending…');
-  try{const r=await fetch(FORM_URL,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({name:d.name,email:d.email,message:d.message})});if(!r.ok)throw 0;f.reset();st.className='ok';st.textContent=T('Thank you! Your message has been sent.')}
-  catch(_){st.className='err';st.textContent=T('Sorry, the message could not be sent. Please email us directly.')}
-  btn.disabled=false}
- else{st.className='ok';st.textContent=T('Your email app should open with the message ready to send.');location.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('Message from '+d.name)+'&body='+encodeURIComponent(d.message+'\n\n'+d.name+' ('+d.email+')')}});
+
 
  /* Countdown */
 function tick(){const s=Math.max(0,(WORLDS-Date.now())/1e3|0),v=[s/86400|0,s%86400/3600|0,s%3600/60|0,s%60];
